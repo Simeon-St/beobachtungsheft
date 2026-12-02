@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f7f6">
+<title>Beobachtungsheft</title>
+<style>
+:root{--bg:#f5f7f6;--surface:#fff;--ink:#17231f;--muted:#718078;--line:#e4ebe7;--accent:#26765b;--accent-soft:#e8f3ed;--danger:#b54747;--shadow:0 8px 24px rgba(27,52,40,.06)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:1180px;margin:0 auto;padding:28px 28px 56px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{width:46px;height:46px;border-radius:15px;background:var(--accent);color:white;display:grid;place-items:center;font-size:23px}
+h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.8px;margin:0}
+.subtitle{color:var(--muted);margin:5px 0 0;font-size:14px}
+.top-actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:11px 15px;border-radius:12px;font-weight:650}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:white}
+.btn.danger{color:var(--danger)}
+.btn:active,.child:active{transform:scale(.985)}
+.notice{background:#fff8e9;border:1px solid #f1dfb8;color:#72551d;border-radius:13px;padding:12px 15px;font-size:13px;line-height:1.45;margin-bottom:22px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:15px}
+.toolbar h2{margin:0;font-size:19px}
+.search{width:min(310px,48%);border:1px solid var(--line);background:white;border-radius:12px;padding:11px 13px;outline:none}
+.search:focus,input:focus,textarea:focus{border-color:#78a992;box-shadow:0 0 0 3px rgba(38,118,91,.1)}
+.children{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.child{min-height:145px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow);padding:20px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--ink);transition:.15s}
+.avatar{width:54px;height:54px;border-radius:18px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:24px;font-weight:700}
+.child-name{font-weight:700;font-size:17px;text-align:center;overflow-wrap:anywhere}
+.child-count{font-size:12px;color:var(--muted)}
+.add-child{border:1.5px dashed #b9c9c0;background:transparent;box-shadow:none;color:var(--accent)}
+.add-child .avatar{background:#edf1ee;color:var(--accent);font-size:27px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:45px 15px;background:white;border:1px dashed var(--line);border-radius:16px}
+.view{display:none}
+.view.active{display:block}
+.back{border:1px solid #cbd9d1;background:#fff;color:var(--accent);font-weight:750;font-size:16px;padding:14px 20px;border-radius:14px;margin-bottom:18px;min-height:52px;box-shadow:var(--shadow)}
+.profile-head{display:flex;align-items:center;gap:15px;margin-bottom:22px}
+.profile-head .avatar{width:76px;height:76px;overflow:hidden;flex:0 0 76px;border:0;padding:0;cursor:pointer}.profile-head .avatar img,.child .avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}.profile-head .avatar img{border-radius:18px}.child .avatar{overflow:hidden}
+.profile-head h2{margin:0;font-size:25px}
+.profile-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.profile-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.notes-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 14px}
+.notes-head h3{margin:0;font-size:18px}
+.notes{display:grid;gap:12px}
+.note{background:white;border:1px solid var(--line);border-radius:16px;padding:17px 18px;box-shadow:var(--shadow)}
+.note-meta{display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--muted);font-size:12px;margin-bottom:9px}
+.note-text{white-space:pre-wrap;line-height:1.55;font-size:15px;overflow-wrap:anywhere}
+.note-actions{display:flex;gap:8px;margin-top:12px}
+.small{font-size:12px;padding:7px 10px;border-radius:9px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(13,25,19,.42);display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
+.modal-backdrop.open{display:flex}
+.modal{width:min(560px,100%);background:white;border-radius:20px;padding:23px;box-shadow:0 20px 70px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 18px;font-size:21px}
+.field{display:grid;gap:7px;margin:13px 0}
+.field label{font-size:13px;font-weight:700;color:#45554c}
+.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 13px;outline:none;background:white}
+.field textarea{min-height:190px;resize:vertical;line-height:1.5}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+.helper{font-size:12px;color:var(--muted);line-height:1.4}
+.empty-notes{text-align:center;background:white;border:1px dashed var(--line);border-radius:16px;padding:35px 18px;color:var(--muted)}
+@media(max-width:700px){.app{padding:18px 15px 40px}.children{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.child{min-height:126px}.top{align-items:flex-start}.top-actions .btn{padding:9px 10px;font-size:13px}.toolbar{align-items:flex-start;flex-direction:column}.search{width:100%}.profile-head{flex-wrap:wrap}.profile-actions{margin-left:0;width:100%}}
+@media(min-width:701px) and (max-width:900px){.app{padding:22px}.children{gap:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">✳</div>
+      <div><h1>Beobachtungsheft</h1><p class="subtitle">Beobachtungen einfach festhalten</p></div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="exportBtn">Sicherung exportieren</button>
+      <button class="btn" id="importBtn">Sicherung importieren</button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
+  <input id="photoFile" type="file" accept="image/*" hidden>
+    </div>
+  </header>
+
+
+  <main id="homeView" class="view active">
+    <div class="toolbar">
+      <h2>Alle Kinder</h2>
+      <input class="search" id="search" type="search" placeholder="Kind suchen …" aria-label="Kind suchen">
+    </div>
+    <section class="children" id="childrenGrid"></section>
+  </main>
+
+  <main id="childView" class="view">
+    <button class="back" id="backBtn">← Alle Kinder</button>
+    <div class="profile-head">
+      <button class="avatar" id="profileAvatar" type="button" title="Foto hinzufügen oder ändern" aria-label="Foto hinzufügen oder ändern">M</button>
+      <div><h2 id="profileName">Kind</h2><p id="profileCount">0 Beobachtungen</p></div>
+      <div class="profile-actions">
+        <button class="btn" id="photoBtn">Foto hinzufügen / ändern</button>
+        <button class="btn" id="renameBtn">Name ändern</button>
+        <button class="btn danger" id="deleteChildBtn">Kind entfernen</button>
+      </div>
+    </div>
+    <div class="notes-head">
+      <h3>Beobachtungen</h3>
+      <button class="btn primary" id="newNoteBtn">＋ Neue Beobachtung</button>
+    </div>
+    <section class="notes" id="notesList"></section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <form class="modal" id="modalForm">
+    <h3 id="modalTitle">Neue Beobachtung</h3>
+    <div class="field" id="nameField" hidden>
+      <label for="nameInput">Name des Kindes</label>
+      <input id="nameInput" maxlength="60" autocomplete="off" placeholder="Name eingeben">
+    </div>
+    <div class="field" id="noteField">
+      <label for="noteInput">Was hast du beobachtet?</label>
+      <textarea id="noteInput" maxlength="10000" placeholder="Beobachtung hier aufschreiben …"></textarea>
+      <div class="helper">Datum und Uhrzeit werden beim Speichern automatisch hinzugefügt.</div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="cancelBtn">Abbrechen</button>
+      <button type="submit" class="btn primary" id="saveBtn">Speichern</button>
+    </div>
+  </form>
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'beobachtungsheft_demo_v1';
+  const $ = id => document.getElementById(id);
+  let data = loadData();
+  let activeChildId = null;
+  let modalMode = null;
+  let editingNoteId = null;
+
+  function uid(){ return (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2); }
+  function loadData(){
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw) {
+        const parsed = JSON.parse(raw);
+        if(parsed && Array.isArray(parsed.children)) return parsed;
+      }
+    } catch(e) {}
+    return {children:[
+      {id:uid(),name:'Max',notes:[]},
+      {id:uid(),name:'Emma',notes:[]},
+      {id:uid(),name:'Lukas',notes:[]},
+      {id:uid(),name:'Mia',notes:[]}
+    ]};
+  }
+  function persist(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+  function esc(value){ return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function initials(name){ return name.trim().charAt(0).toUpperCase() || '?'; }
+  function formatDate(iso){
+    const d = new Date(iso);
+    return new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeStyle:'short'}).format(d).replace(' um ', ' · ') + ' Uhr';
+  }
+  function resizePhoto(file){
+    return new Promise((resolve,reject)=>{
+      const reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = reject;
+        img.onload = () => {
+          const max = 560;
+          const scale = Math.min(1, max / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', 0.78));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  function renderChildren(){
+    const q = $('search').value.trim().toLocaleLowerCase('de');
+    const filtered = data.children.filter(c => c.name.toLocaleLowerCase('de').includes(q));
+    $('childrenGrid').innerHTML = filtered.map(c => `
+      <button class="child" data-child="${esc(c.id)}">
+        <span class="avatar">${c.photo ? `<img src="${c.photo}" alt="">` : esc(initials(c.name))}</span>
+        <span class="child-name">${esc(c.name)}</span>
+        <span class="child-count">${c.notes.length} ${c.notes.length===1?'Beobachtung':'Beobachtungen'}</span>
+      </button>`).join('') + `
+      <button class="child add-child" id="addChildBtn">
+        <span class="avatar">＋</span><span class="child-name">Kind hinzufügen</span><span class="child-count">Neue Kinderkarte</span>
+      </button>`;
+    $('childrenGrid').querySelectorAll('[data-child]').forEach(btn => btn.addEventListener('click',()=>openChild(btn.dataset.child)));
+    $('addChildBtn').addEventListener('click',()=>openModal('child'));
+    if(!filtered.length) $('childrenGrid').insertAdjacentHTML('afterbegin','<div class="empty">Kein Kind gefunden.</div>');
+  }
+  function openChild(id){
+    activeChildId = id;
+    $('homeView').classList.remove('active'); $('childView').classList.add('active');
+    renderChild();
+  }
+  function renderChild(){
+    const child = data.children.find(c=>c.id===activeChildId);
+    if(!child){goHome();return;}
+    $('profileAvatar').innerHTML = child.photo ? `<img src="${child.photo}" alt="Foto von ${esc(child.name)}">` : esc(initials(child.name));
+    $('profileName').textContent = child.name;
+    $('profileCount').textContent = `${child.notes.length} ${child.notes.length===1?'Beobachtung':'Beobachtungen'}`;
+    const sorted = [...child.notes].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+    $('notesList').innerHTML = sorted.length ? sorted.map(n=>`
+      <article class="note">
+        <div class="note-meta"><span>${esc(formatDate(n.createdAt))}</span><span>Eintrag</span></div>
+        <div class="note-text">${esc(n.text)}</div>
+        <div class="note-actions">
+          <button class="btn small" data-edit="${esc(n.id)}">Bearbeiten</button>
+          <button class="btn small danger" data-delete="${esc(n.id)}">Löschen</button>
+        </div>
+      </article>`).join('') : '<div class="empty-notes">Noch keine Beobachtungen vorhanden.<br>Über „Neue Beobachtung“ kannst du den ersten Eintrag erstellen.</div>';
+    $('notesList').querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>openModal('note',b.dataset.edit)));
+    $('notesList').querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>deleteNote(b.dataset.delete)));
+  }
+  function goHome(){
+    activeChildId=null; $('childView').classList.remove('active'); $('homeView').classList.add('active'); renderChildren();
+  }
+  function openModal(mode,noteId=null){
+    modalMode=mode; editingNoteId=noteId;
+    $('modalTitle').textContent = mode==='child'?'Kind hinzufügen':mode==='rename'?'Kind umbenennen':noteId?'Beobachtung bearbeiten':'Neue Beobachtung';
+    $('nameField').hidden = !(mode==='child'||mode==='rename');
+    $('noteField').hidden = mode!=='note';
+    // Beim Schreiben einer Beobachtung ist kein Namensfeld nötig:
+    // Die Notiz wird automatisch dem gerade geöffneten Kind zugeordnet.
+    $('nameInput').value = mode==='rename' ? data.children.find(c=>c.id===activeChildId).name : '';
+    $('noteInput').value = noteId ? data.children.find(c=>c.id===activeChildId).notes.find(n=>n.id===noteId).text : '';
+    $('modalBackdrop').classList.add('open');
+    setTimeout(() => (mode==='note' ? $('noteInput') : $('nameInput')).focus(),50);
+  }
+  function closeModal(){ $('modalBackdrop').classList.remove('open'); $('modalForm').reset(); }
+  $('modalForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    if(modalMode==='child'){
+      const name=$('nameInput').value.trim(); if(!name)return;
+      data.children.push({id:uid(),name,notes:[]}); persist(); closeModal(); renderChildren();
+    } else if(modalMode==='rename'){
+      const name=$('nameInput').value.trim(); if(!name)return;
+      data.children.find(c=>c.id===activeChildId).name=name; persist(); closeModal(); renderChild();
+    } else {
+      const text=$('noteInput').value.trim(); if(!text)return;
+      const child=data.children.find(c=>c.id===activeChildId);
+      if(editingNoteId){
+        const note=child.notes.find(n=>n.id===editingNoteId); note.text=text; note.updatedAt=new Date().toISOString();
+      } else child.notes.push({id:uid(),text,createdAt:new Date().toISOString()});
+      persist(); closeModal(); renderChild();
+    }
+  });
+  function deleteNote(id){
+    if(!confirm('Diese Beobachtung wirklich löschen?'))return;
+    const child=data.children.find(c=>c.id===activeChildId);
+    child.notes=child.notes.filter(n=>n.id!==id); persist(); renderChild();
+  }
+  $('backBtn').addEventListener('click',goHome);
+  $('newNoteBtn').addEventListener('click',()=>openModal('note'));
+  $('renameBtn').addEventListener('click',()=>openModal('rename'));
+  $('photoBtn').addEventListener('click',()=>$('photoFile').click());
+  $('profileAvatar').addEventListener('click',()=>$('photoFile').click());
+  $('photoFile').addEventListener('change', async e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      alert('Bitte wähle eine Bilddatei aus.');
+      e.target.value = '';
+      return;
+    }
+    try {
+      const photo = await resizePhoto(file);
+      const child = data.children.find(c => c.id === activeChildId);
+      if (child) {
+        child.photo = photo;
+        persist();
+        renderChild();
+      }
+    } catch (err) {
+      alert('Das Bild konnte nicht verarbeitet werden. Bitte versuche ein anderes Bild.');
+    }
+    e.target.value = '';
+  });
+  $('deleteChildBtn').addEventListener('click',()=>{
+    const child=data.children.find(c=>c.id===activeChildId);
+    if(confirm(`„${child.name}“ und alle zugehörigen Test-Beobachtungen wirklich entfernen?`)){
+      data.children=data.children.filter(c=>c.id!==activeChildId); persist(); goHome();
+    }
+  });
+  $('cancelBtn').addEventListener('click',closeModal);
+  $('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal();});
+  $('search').addEventListener('input',renderChildren);
+  $('exportBtn').addEventListener('click',()=>{
+    const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),...data},null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='beobachtungsheft-sicherung.json'; a.click(); URL.revokeObjectURL(url);
+  });
+  $('importBtn').addEventListener('click',()=>$('importFile').click());
+  $('importFile').addEventListener('change',async e=>{
+    const file=e.target.files[0]; if(!file)return;
+    try{
+      const parsed=JSON.parse(await file.text());
+      if(!parsed || !Array.isArray(parsed.children) || !confirm('Die aktuelle Liste wird durch die Sicherung ersetzt. Fortfahren?'))return;
+      data={children:parsed.children}; persist(); goHome(); alert('Sicherung wurde importiert.');
+    }catch(err){alert('Die Datei konnte nicht gelesen werden.');}
+    e.target.value='';
+  });
+  renderChildren();
+})();
+</script>
+</body>
+</html>
