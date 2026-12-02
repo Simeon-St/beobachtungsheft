@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f5f7f6">
+<meta name="theme-color" content="#f5f7fa">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Beobachtungen</title>
 <style>
-:root{--bg:#f5f7f6;--surface:#fff;--ink:#17231f;--muted:#718078;--line:#e4ebe7;--accent:#26765b;--accent-soft:#e8f3ed;--danger:#b54747;--shadow:0 8px 24px rgba(27,52,40,.06)}
+:root{--bg:#f5f7fa;--surface:#fff;--ink:#17202b;--muted:#6b7a8c;--line:#e2e8f0;--accent:#2f6fbd;--accent-soft:#e8f0fa;--danger:#b54747;--shadow:0 8px 24px rgba(27,40,64,.06)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 .field[hidden]{display:none!important}
@@ -19,7 +19,7 @@ button{cursor:pointer}
 .app{max-width:1180px;margin:0 auto;padding:28px 28px 56px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}
 .brand{display:flex;align-items:center;gap:13px}
-.logo{width:46px;height:46px;border-radius:15px;background:#2f6fbd;color:white;display:grid;place-items:center;font-size:23px}
+.logo{width:46px;height:46px;border-radius:15px;background:var(--accent);color:white;display:grid;place-items:center;font-size:23px}
 h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.8px;margin:0}
 .subtitle{color:var(--muted);margin:5px 0 0;font-size:14px}
 .top-actions{display:flex;gap:9px;flex-wrap:wrap}
@@ -30,18 +30,18 @@ h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.8px;margin:0}
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:15px}
 .toolbar h2{margin:0;font-size:19px}
 .search{width:min(310px,48%);border:1px solid var(--line);background:white;border-radius:12px;padding:12px 13px;outline:none}
-.search:focus,input:focus,textarea:focus{border-color:#78a992;box-shadow:0 0 0 3px rgba(38,118,91,.1)}
+.search:focus,input:focus,textarea:focus{border-color:#7ea6d6;box-shadow:0 0 0 3px rgba(47,111,189,.12)}
 .children{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
 .child{min-height:145px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow);padding:20px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--ink);transition:.15s}
 .avatar{width:54px;height:54px;border-radius:18px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:24px;font-weight:700}
 .child-name{font-weight:700;font-size:17px;text-align:center;overflow-wrap:anywhere}
 .child-count{font-size:12px;color:var(--muted)}
-.add-child{border:1.5px dashed #b9c9c0;background:transparent;box-shadow:none;color:var(--accent)}
-.add-child .avatar{background:#edf1ee;color:var(--accent);font-size:27px}
+.add-child{border:1.5px dashed #b6c6dc;background:transparent;box-shadow:none;color:var(--accent)}
+.add-child .avatar{background:#edf1f7;color:var(--accent);font-size:27px}
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:45px 15px;background:white;border:1px dashed var(--line);border-radius:16px}
 .view{display:none}
 .view.active{display:block}
-.back{border:1px solid #cbd9d1;background:#fff;color:var(--accent);font-weight:750;font-size:16px;padding:14px 20px;border-radius:14px;margin-bottom:18px;min-height:52px;box-shadow:var(--shadow)}
+.back{border:1px solid #c5d3e6;background:#fff;color:var(--accent);font-weight:750;font-size:16px;padding:14px 20px;border-radius:14px;margin-bottom:18px;min-height:52px;box-shadow:var(--shadow)}
 .profile-head{display:flex;align-items:center;gap:15px;margin-bottom:22px}
 .profile-head .avatar{width:76px;height:76px;overflow:hidden;flex:0 0 76px;border:0;padding:0;cursor:pointer}
 .profile-head .avatar img,.child .avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
@@ -57,18 +57,18 @@ h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.8px;margin:0}
 .note-text{white-space:pre-wrap;line-height:1.55;font-size:15px;overflow-wrap:anywhere}
 .note-actions{display:flex;gap:8px;margin-top:12px}
 .small{font-size:13px;padding:9px 13px;min-height:40px;border-radius:10px}
-.modal-backdrop{position:fixed;inset:0;background:rgba(13,25,19,.42);display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
+.modal-backdrop{position:fixed;inset:0;background:rgba(13,20,30,.42);display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
 .modal-backdrop.open{display:flex}
 .modal{width:min(560px,100%);background:white;border-radius:20px;padding:23px;box-shadow:0 20px 70px rgba(0,0,0,.2)}
 .modal h3{margin:0 0 18px;font-size:21px}
 .field{display:grid;gap:7px;margin:13px 0}
-.field label{font-size:13px;font-weight:700;color:#45554c}
+.field label{font-size:13px;font-weight:700;color:#44546a}
 .field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 13px;outline:none;background:white}
 .field textarea{min-height:190px;resize:vertical;line-height:1.5}
 .modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
 .helper{font-size:12px;color:var(--muted);line-height:1.4}
 .empty-notes{text-align:center;background:white;border:1px dashed var(--line);border-radius:16px;padding:35px 18px;color:var(--muted)}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:min(560px,calc(100% - 30px));background:#17231f;color:#fff;padding:14px 18px;border-radius:14px;font-size:14px;line-height:1.45;z-index:10;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:min(560px,calc(100% - 30px));background:#17202b;color:#fff;padding:14px 18px;border-radius:14px;font-size:14px;line-height:1.45;z-index:10;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .toast.error{background:var(--danger)}
 @media(max-width:700px){.app{padding:18px 15px 40px}.children{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.child{min-height:126px}.top{align-items:flex-start}.top-actions .btn{padding:10px 11px;font-size:13px}.toolbar{align-items:flex-start;flex-direction:column}.search{width:100%}.profile-head{flex-wrap:wrap}.profile-actions{margin-left:0;width:100%}}
 @media(min-width:701px) and (max-width:900px){.app{padding:22px}.children{gap:12px}}
