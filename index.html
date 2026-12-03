@@ -70,6 +70,12 @@ h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.8px;margin:0}
 .empty-notes{text-align:center;background:white;border:1px dashed var(--line);border-radius:16px;padding:35px 18px;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:min(560px,calc(100% - 30px));background:#17202b;color:#fff;padding:14px 18px;border-radius:14px;font-size:14px;line-height:1.45;z-index:10;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .toast.error{background:var(--danger)}
+.toolbar-right{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;flex:1}
+.toolbar-right .search{width:min(260px,100%);flex:1 1 180px}
+.sort{display:flex;gap:6px;align-items:center}
+.sort-btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 14px;min-height:44px;border-radius:12px;font-weight:650}
+.sort-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+@media(max-width:700px){.toolbar-right{width:100%;justify-content:flex-start}.toolbar-right .search{width:100%;flex:1 1 100%}}
 @media(max-width:700px){.app{padding:18px 15px 40px}.children{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.child{min-height:126px}.top{align-items:flex-start}.top-actions .btn{padding:10px 11px;font-size:13px}.toolbar{align-items:flex-start;flex-direction:column}.search{width:100%}.profile-head{flex-wrap:wrap}.profile-actions{margin-left:0;width:100%}}
 @media(min-width:701px) and (max-width:900px){.app{padding:22px}.children{gap:12px}}
 </style>
@@ -91,7 +97,13 @@ h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.8px;margin:0}
   <main id="homeView" class="view active">
     <div class="toolbar">
       <h2>Alle Kinder</h2>
-      <input class="search" id="search" type="search" placeholder="Kind suchen …" aria-label="Kind suchen">
+      <div class="toolbar-right">
+        <div class="sort" role="group" aria-label="Sortieren nach">
+          <button type="button" class="sort-btn" data-sort="first">Vorname</button>
+          <button type="button" class="sort-btn" data-sort="last">Nachname</button>
+        </div>
+        <input class="search" id="search" type="search" placeholder="Kind suchen …" aria-label="Kind suchen">
+      </div>
     </div>
     <section class="children" id="childrenGrid"></section>
   </main>
@@ -138,7 +150,7 @@ h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.8px;margin:0}
   const $ = id => document.getElementById(id);
   const LS_KEY = 'beobachtungsheft_demo_v1';
   const DB_NAME = 'beobachtungsheft', DB_VERSION = 1;
-  let db, children = [], notes = [];
+  let db, children = [], notes = [], sortMode = 'first';
   let activeChildId = null, modalMode = null, editingNoteId = null, toastTimer = null;
 
   const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(16).slice(2);
@@ -271,9 +283,29 @@ h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.8px;margin:0}
   }
 
   /* ---------- Ansichten ---------- */
+  const collator = new Intl.Collator('de', {sensitivity: 'base', numeric: true});
+  // Eingabe „Vorname Nachname“ (letztes Wort = Nachname) oder „Nachname, Vorname“
+  function nameParts(name) {
+    const n = name.trim();
+    if (n.includes(',')) { const [l, ...f] = n.split(','); return {first: f.join(',').trim(), last: l.trim()}; }
+    const w = n.split(/\s+/);
+    return w.length > 1 ? {first: w.slice(0, -1).join(' '), last: w[w.length - 1]} : {first: n, last: n};
+  }
+  function sortedChildren() {
+    const key = c => nameParts(c.name);
+    const a = sortMode === 'last' ? 'last' : 'first', b = a === 'last' ? 'first' : 'last';
+    return [...children].sort((x, y) => collator.compare(key(x)[a], key(y)[a]) || collator.compare(key(x)[b], key(y)[b]));
+  }
+  function updateSortButtons() {
+    document.querySelectorAll('.sort-btn').forEach(b => {
+      const on = b.dataset.sort === sortMode;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
+    });
+  }
   function renderChildren() {
+    updateSortButtons();
     const q = $('search').value.trim().toLocaleLowerCase('de');
-    const filtered = children.filter(c => c.name.toLocaleLowerCase('de').includes(q));
+    const filtered = sortedChildren().filter(c => c.name.toLocaleLowerCase('de').includes(q));
     $('childrenGrid').innerHTML = filtered.map(c => `
       <button class="child" data-child="${esc(c.id)}">
         <span class="avatar">${c.photo ? `<img src="${esc(c.photo)}" alt="">` : esc(initials(c.name))}</span>
@@ -377,6 +409,10 @@ h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.8px;margin:0}
   $('cancelBtn').addEventListener('click', closeModal);
   $('modalBackdrop').addEventListener('click', e => { if (e.target === $('modalBackdrop')) closeModal(); });
   $('search').addEventListener('input', renderChildren);
+  document.querySelectorAll('.sort-btn').forEach(b => b.addEventListener('click', () => {
+    sortMode = b.dataset.sort; renderChildren();
+    tx(['meta'], t => t.objectStore('meta').put(sortMode, 'sortMode')).catch(() => {});
+  }));
 
   $('photoFile').addEventListener('change', async e => {
     const file = e.target.files && e.target.files[0];
@@ -430,6 +466,7 @@ h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.8px;margin:0}
       db = await openDB();
       await reload();
       await migrateFromLocalStorage();
+      try { const m = await getMeta('sortMode'); if (m === 'first' || m === 'last') sortMode = m; } catch (e) {}
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     } catch (err) {
       console.error(err);
